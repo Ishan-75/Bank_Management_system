@@ -20,8 +20,6 @@ function RecentTransactions({ setActiveCard }) {
     fetchTransactions();
   }, []);
   
-  // console.log(transactions);
-  // console.log(Array.isArray(transactions));
 
  const getIcon = (type) => {
   if (!type) return "⚪";
@@ -34,10 +32,10 @@ function RecentTransactions({ setActiveCard }) {
       return "🔴";
 
     case "transfer out":
-      return "🔵";
+      return "🟣";
 
     case "transfer in":
-      return "🟣";
+      return "🔵";
 
     default:
       return "⚪";

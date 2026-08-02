@@ -18,23 +18,31 @@ class AdminManager:
                 "success":False,
                 "message":"Admin login Failed"
             }
-    def unlock_account(self,password):
+    def unlock_account(self,account_no,username):
         cursor = self.db.connection.cursor()
-        admin_password = input("Enter admin password:")
-        if admin_password == password:
-            customer_acc_no = input("Enter customer account no:")
-            row = self.authenticator.account_validation(customer_acc_no)
+        cursor.execute("SELECT * FROM admin")
+        admin_username = cursor.fetchone()
+        if admin_username[1] == username:
+            row = self.authenticator.account_validation(account_no)
             if row:
                 if row[5] == "lock":
-                    cursor.execute("UPDATE accounts SET status = ? WHERE account_no = ?",("unlock",customer_acc_no))
-                    cursor.execute("UPDATE accounts SET pin_attempt = ? WHERE account_no = ?",(0,customer_acc_no))
+                    cursor.execute("UPDATE accounts SET status = ? WHERE account_no = ?",("unlock",account_no))
+                    cursor.execute("UPDATE accounts SET pin_attempt = ? WHERE account_no = ?",(0,account_no))
                     self.db.connection.commit()
-                    print("Account unlocked successfully")
+                    return{
+                        "success":True,
+                        "message":"Account unlocked successfully"
+                    }
                 else:
-                    print("Account is not locked")
+                    return{
+                        "success":False,
+                        "message":"Account is not locked"
+                    }
         else:
-            print("wrong admin password")
-            return
+            return{
+                "success":False,
+                "message":"wrong authentication"
+            }
     def reset_pin(self,password):
         cursor = self.db.connection.cursor()
         admin_password = input("Enter admin password:")
@@ -59,13 +67,70 @@ class AdminManager:
             print("Admin password wrong")
             return
             
-    def view_locked_account(self,password):
+    def view_locked_account(self,username):
         cursor = self.db.connection.cursor()
-        admin_password = input("Enter admin password:")
-        if admin_password == password:
-            cursor.execute("SELECT * FROM accounts WHERE status = ?",("lock,"))
-            rows = cursor.fetchone()
-            for row in rows:
-                print(row)
+        cursor.execute("SELECT username FROM admin")
+        user_name = cursor.fetchone()
+        print("got username",user_name[0])
+        print(username)
+        if username == user_name[0]:
+            print("entered username")
+            status = "lock"
+            cursor.execute("SELECT * FROM accounts WHERE status = ?",(status))
+            print("sql attempeted")
+            locked_account = cursor.fetchall()
+            print(locked_account)
+            lockedAccount = []
+            for row in locked_account:
+                lockedAccount.append(row) 
+                return {
+            "success": True,
+            "lockedAccount": lockedAccount
+        }
+            
+    def recent_trans_history(self,username):
+        cursor = self.db.connection.cursor()
+        cursor.execute("SELECT username from admin")
+        user_name = cursor.fetchone()
+        if username == user_name[0]:
+                
+
+            cursor.execute(
+                """
+                SELECT 
+                a.account_no,
+                a.name,
+                t.transaction_type,
+                t.id,
+                t.amount,
+                t.date,
+                t.time
+                FROM accounts a
+                INNER JOIN transactions t
+                ON a.account_no = t.account_no
+                ORDER BY id DESC
+                LIMIT 5;
+                """
+            )
+
+            trans = cursor.fetchall()
+
+            recent_trans_history = []
+
+            for account_no,name,t_type,id,amount, date,time in trans:
+                recent_trans_history.append({
+                    "id":id,
+                    "account_no": account_no,
+                    "date": date,
+                    "name":name,
+                    "time":time,
+                    "amount": amount,
+                    "transaction_type": t_type
+                })
+
+            return {
+                "success": True,
+                "recent_trans_history": recent_trans_history
+            }
             
         

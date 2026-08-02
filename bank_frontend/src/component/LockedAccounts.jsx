@@ -1,6 +1,42 @@
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import api from "../api/api";
 
 function LockedAccounts() {
+
+  
+  const [lockedAccount, setLockedAccount] = useState([]);
+  const fetchLockedAccount = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await api.get("/admin/view_locked_account", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log(response.data)
+      
+      const lockedAccounts = response.data.lockedAccount.map((item) => ({
+        account_no: item.account_no,
+        name: item.name,
+        balance:item.balance ,
+        status:item.status,
+        date:item.date
+
+      }));
+      
+      setTransactions(lockedAccount);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchLockedAccount();
+  }, []);
+
+
   const lockedAccounts = [
     {
       accountNo: 1003,

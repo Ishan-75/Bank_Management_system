@@ -1,32 +1,67 @@
 import { motion } from "framer-motion";
+import api from "../api/api";
+import { useState, useEffect } from "react";
 
 function RecentCustomers() {
-  const customers = [
-    {
-      id: 1001,
-      name: "Ishan",
-      status: "Active",
-      created: "2 min ago",
-    },
-    {
-      id: 1002,
-      name: "Rahul",
-      status: "Active",
-      created: "15 min ago",
-    },
-    {
-      id: 1003,
-      name: "Priya",
-      status: "Locked",
-      created: "1 hour ago",
-    },
-    {
-      id: 1004,
-      name: "Akash",
-      status: "Active",
-      created: "Today",
-    },
-  ];
+  const [profile, setProfile] = useState([]);
+  const fetchProfile = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await api.get("/admin/view_all_accounts", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const customers = response.data.accounts.map((item) => ({
+        account_no: item.account_no,
+        name: item.name,
+        balance: item.balance,
+        status: item.status,
+        created: item.created,
+        time:item.time 
+        }));
+
+      setProfile(customers);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  // console.log(profile)
+
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+  // const customers = [
+  //   {
+  //     id: 1001,
+  //     name: "Ishan",
+  //     status: "Active",
+  //     created: "2 min ago",
+  //   },
+  //   {
+  //     id: 1002,
+  //     name: "Rahul",
+  //     status: "Active",
+  //     created: "15 min ago",
+  //   },
+  //   {
+  //     id: 1003,
+  //     name: "Priya",
+  //     status: "Locked",
+  //     created: "1 hour ago",
+  //   },
+  //   {
+  //     id: 1004,
+  //     name: "Akash",
+  //     status: "Active",
+  //     created: "Today",
+  //   },
+  //   for(let i=0;i<profile.length;i++){
+  //     const eachProfile = profile[i];
+  //   }
+  // ];
 
   return (
     <section
@@ -54,13 +89,9 @@ function RecentCustomers() {
         "
       >
         <div>
-          <h2 className="text-xl font-bold text-slate-800">
-            Recent Customers
-          </h2>
+          <h2 className="text-xl font-bold text-slate-800">Recent Customers</h2>
 
-          <p className="text-sm text-slate-500">
-            Recently created accounts
-          </p>
+          <p className="text-sm text-slate-500">Recently created accounts</p>
         </div>
 
         <button
@@ -86,11 +117,9 @@ function RecentCustomers() {
       {/* Customers */}
 
       <div className="space-y-4">
-
-        {customers.map((customer, index) => (
-
+        {profile.map((customer, index) => (
           <motion.div
-            key={customer.id}
+            key={customer.account_no}
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
@@ -108,7 +137,6 @@ function RecentCustomers() {
               hover:bg-slate-50
             "
           >
-
             <div
               className="
                 flex
@@ -119,11 +147,9 @@ function RecentCustomers() {
                 sm:justify-between
               "
             >
-
               {/* Left */}
 
               <div className="flex items-center gap-4">
-
                 <div
                   className="
                     flex
@@ -138,21 +164,18 @@ function RecentCustomers() {
                     text-blue-700
                   "
                 >
-                  {customer.name.charAt(0)}
+                  {customer.name?.charAt(0)}
                 </div>
 
                 <div>
-
                   <h3 className="font-semibold text-slate-800">
                     {customer.name}
                   </h3>
 
                   <p className="text-sm text-slate-500">
-                    Account #{customer.id}
+                    Account #{customer.account_no}
                   </p>
-
                 </div>
-
               </div>
 
               {/* Right */}
@@ -167,7 +190,6 @@ function RecentCustomers() {
                   sm:text-right
                 "
               >
-
                 <span
                   className={`
                     w-fit
@@ -177,27 +199,20 @@ function RecentCustomers() {
                     text-xs
                     font-semibold
                     ${
-                      customer.status === "Active"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-red-100 text-red-700"
+                      customer.status === "locked"
+                        ? "bg-red-100 text-red-700"
+                        : "bg-green-100 text-green-700"
                     }
                   `}
                 >
-                  {customer.status}
+                  {customer.status === "locked"?"Locked":"Active"}
                 </span>
 
-                <p className="text-xs text-slate-400">
-                  {customer.created}
-                </p>
-
+                <p className="text-xs text-slate-400">{customer.created}</p>
               </div>
-
             </div>
-
           </motion.div>
-
         ))}
-
       </div>
     </section>
   );

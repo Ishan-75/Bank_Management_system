@@ -9,9 +9,22 @@ import RecentCustomers from "../component/RecentCustomers";
 import RecentTransactionsadmin from "../component/RecentTransactionsadmin";
 import LockedAccounts from "../component/LockedAccounts";
 import BankingSummary from "../component/BankingSummary";
+import AdminActionOverlay from "../component/AdminActionOverlay";
+import api from "../api/api";
 
 function AdminDashboard({ role }) {
+// const fetchProfile = async () => {
+//       const token = localStorage.getItem("token");
+//       const response = await api.get("/customer/profile", {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       });
+//       setProfile(response.data);
+//     };
+
   const navigate = useNavigate();
+
 
   const [adminActiveCard, setAdminActiveCard] = useState(null);
   const Admrole = role;
@@ -58,6 +71,7 @@ function AdminDashboard({ role }) {
           </div>
         </div>
       </main>
+      <AdminActionOverlay adminActiveCard={adminActiveCard} setAdminActiveCard={setAdminActiveCard} />
     </>
   );
 }

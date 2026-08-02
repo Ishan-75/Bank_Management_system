@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends
-from schema import CreateAccountRequest,CustomerLoginRequest,AdminLoginRequest,ChangePinRequest,DepositRequest,WithdrawRequest,TransferRequest,UpdateAccountRequest,DeleteAccountRequest
+from schema import CreateAccountRequest,CustomerLoginRequest,AdminLoginRequest,ChangePinRequest,DepositRequest,WithdrawRequest,TransferRequest,UpdateAccountRequest,DeleteAccountRequest,UnlockAccountRequest
 from database import Database
 from authenticator import AuthenticationManager
 from accounts import AccountManager
@@ -159,7 +159,29 @@ def view_all_accounts(username:str = Depends(verify_access_token_admin)):
     result = accounts.view_all_account(username)
     return result
 
+@app.post("/admin/account_unlock")
+def unlock_account(data:UnlockAccountRequest ,username:str =Depends(verify_access_token_admin)):
+    result = admin.unlock_account(
+        data.account_no,
+        username   
+    )
+    return result
 @app.get("/admin/reports")
 def view_reports(username:str=Depends(verify_access_token_admin)):
     result = report.reports(username)
+    return result
+
+@app.get("/admin/view_all_accounts")
+def view_all_accounts(username:str = Depends(verify_access_token_admin)):
+    result = accounts.view_all_account(username)
+    return result
+@app.get("/admin/recent_transactions")
+def recent_transactions(username:str = Depends(verify_access_token_admin)):
+    result = admin.recent_trans_history(username)
+    return result
+@app.get("/admin/view_locked_account")
+def view_locked_account(username:str= Depends(verify_access_token_admin)):
+    result = admin.view_locked_account(
+        username
+                                       )
     return result

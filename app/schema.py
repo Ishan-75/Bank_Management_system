@@ -31,6 +31,8 @@ class TransferRequest(BaseModel):
     
 class UpdateAccountRequest(BaseModel):
     new_name:str
+class UnlockAccountRequest(BaseModel):
+    account_no:int
     
 class DeleteAccountRequest(BaseModel):
     pin:str

@@ -1,49 +1,53 @@
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import api from "../api/api";
 
 function RecentTransactionsadmin() {
-  const transactions = [
-    {
-      id: 1,
-      customer: "Ishan",
-      account: "1001",
-      type: "Deposit",
-      amount: 5000,
-      time: "2 min ago",
-    },
-    {
-      id: 2,
-      customer: "Rahul",
-      account: "1002",
-      type: "Withdraw",
-      amount: 1200,
-      time: "8 min ago",
-    },
-    {
-      id: 3,
-      customer: "Priya",
-      account: "1003",
-      type: "Transfer",
-      amount: 8500,
-      time: "15 min ago",
-    },
-    {
-      id: 4,
-      customer: "Akash",
-      account: "1004",
-      type: "Deposit",
-      amount: 2500,
-      time: "35 min ago",
-    },
-  ];
 
-  const getIcon = (type) => {
-    switch (type) {
-      case "Deposit":
+  const [transactions, setTransactions] = useState([]);
+  const fetchTransactions = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await api.get("/admin/recent_transactions", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      
+      const transaction = response.data.recent_trans_history.map((item) => ({
+        id:item.id,
+        account_no: item.account_no,
+        date:item.date,
+        name: item.name,
+        time:item.time ,
+        amount:item.amount,
+        transaction_type:item.transaction_type
+
+      }));
+      
+      setTransactions(transaction);
+      // console.log(transaction)
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchTransactions();
+  }, []);
+  
+
+  const getIcon = (transaction_type) => {
+    switch (transaction_type) {
+      case "deposit":
         return "🟢";
-      case "Withdraw":
+      case "withdraw":
         return "🔴";
-      case "Transfer":
+      case "Transfer In":
         return "🔵";
+      case "Transfer Out":
+        return "🟣";
       default:
         return "📜";
     }
@@ -115,7 +119,6 @@ function RecentTransactionsadmin() {
         </button>
       </div>
 
-      {/* Transactions */}
 
       <div className="space-y-4">
 
@@ -152,29 +155,27 @@ function RecentTransactionsadmin() {
               "
             >
 
-              {/* Customer */}
 
               <div className="flex items-center gap-4">
 
                 <div className="text-3xl">
-                  {getIcon(transaction.type)}
+                  {getIcon(transaction.transaction_type)}
                 </div>
 
                 <div>
 
                   <h3 className="font-semibold text-slate-800">
-                    {transaction.customer}
+                    {transaction.name}
                   </h3>
 
                   <p className="text-sm text-slate-500">
-                    A/C #{transaction.account}
+                    A/C #{transaction.account_no}
                   </p>
 
                 </div>
 
               </div>
 
-              {/* Badge */}
 
               <div>
 
@@ -194,7 +195,6 @@ function RecentTransactionsadmin() {
 
               </div>
 
-              {/* Amount */}
 
               <div
                 className="

@@ -46,9 +46,10 @@ class AccountManager:
                 return{
                     "success":True,
                     "message":"Account found",
-                    "Account No.":row[0],
-                    "Name":row[1],
-                    "Balance":row[3]
+                    "account_no":row[0],
+                    "name":row[1],
+                    "balance":row[3],
+                    "status":row[5]
                 }
             
     def update_details(self,account_no,new_name,username):
@@ -113,15 +114,18 @@ class AccountManager:
                 "message":"login failed"
             }
         else:
-            cursor.execute("SELECT * from accounts")
+            cursor.execute("SELECT * from accounts ORDER BY account_no DESC LIMIT 5 ")
             rows = cursor.fetchall()
         
             accounts = []
             for account in rows:
                 accounts.append({
-                    "Account No.": account[0],
-                    "Name": account[1],
-                    "Balance": account[3]
+                    "account_no": account[0],
+                    "name": account[1],
+                    "balance": account[3],
+                    "status":account[5],
+                    "created":account[6],
+                    "time":account[7]
                 })
             return {
             "success": True,

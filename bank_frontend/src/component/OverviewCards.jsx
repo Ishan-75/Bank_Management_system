@@ -15,7 +15,7 @@ function OverviewCards() {
         today:0,
       }
     })
-    const activePerc =( report.accounts.active / report.accounts.total)*100;
+    const activePerc =Math.ceil((report.accounts.active / report.accounts.total)*100);
   const cards = [
     {
       title: "Total Customers",
@@ -64,7 +64,7 @@ function OverviewCards() {
       },
     });
 
-    console.log(response.data);
+    // console.log(response.data);
 
     setReport(response.data);
 
@@ -77,7 +77,7 @@ function OverviewCards() {
   return (
     <section className="mb-6">
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-slate-800">Overview{console.log(report)}</h2>
+        <h2 className="text-xl font-bold text-slate-800">Overview</h2>
 
         <p className="text-sm text-slate-500">
           Current status of the banking system

@@ -72,7 +72,6 @@ function AdminQuickActions({adminActiveCard,setAdminActiveCard}) {
               hover:shadow-lg
             "
           >
-
             <div
               className={`
                 ${action.color}
