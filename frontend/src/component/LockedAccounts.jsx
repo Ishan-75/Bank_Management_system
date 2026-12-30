@@ -15,8 +15,6 @@ function LockedAccounts() {
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log(response.data)
-      
       const lockedAccounts = response.data.lockedAccount.map((item) => ({
         account_no: item.account_no,
         name: item.name,
@@ -26,7 +24,7 @@ function LockedAccounts() {
 
       }));
       
-      setTransactions(lockedAccount);
+      setLockedAccount(lockedAccounts);
     } catch (error) {
       console.error(error);
     }
@@ -36,24 +34,6 @@ function LockedAccounts() {
     fetchLockedAccount();
   }, []);
 
-
-  const lockedAccounts = [
-    {
-      accountNo: 1003,
-      name: "Ishan",
-      attempts: 3,
-    },
-    {
-      accountNo: 1015,
-      name: "Rahul",
-      attempts: 4,
-    },
-    {
-      accountNo: 1021,
-      name: "Priya",
-      attempts: 5,
-    },
-  ];
 
   return (
     <section
@@ -114,10 +94,10 @@ function LockedAccounts() {
 
       <div className="space-y-4">
 
-        {lockedAccounts.map((account, index) => (
+        {lockedAccount.map((account, index) => (
 
           <motion.div
-            key={account.accountNo}
+            key={account.account_no}
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
@@ -172,7 +152,7 @@ function LockedAccounts() {
                   </h3>
 
                   <p className="text-sm text-slate-500">
-                    A/C #{account.accountNo}
+                    A/C #{account.account_no}
                   </p>
 
                 </div>
@@ -195,7 +175,7 @@ function LockedAccounts() {
                     text-red-700
                   "
                 >
-                  {account.attempts} Failed Attempts
+                  {account.pin_attempt || 3} Failed Attempts
                 </span>
 
               </div>
@@ -230,7 +210,7 @@ function LockedAccounts() {
 
       {/* Empty State */}
 
-      {lockedAccounts.length === 0 && (
+      {lockedAccount.length === 0 && (
 
         <div
           className="

@@ -68,6 +68,22 @@ class ReportManager:
             total_transaction = cursor.fetchone()[0]
             cursor.execute("SELECT COUNT(*) FROM transactions WHERE date = ?",(today,))
             today_created_transaction = cursor.fetchone()[0]
+            cursor.execute("SELECT COALESCE(SUM(balance), 0) FROM accounts")
+            total_balance = cursor.fetchone()[0]
+            cursor.execute("SELECT COALESCE(SUM(amount), 0) FROM transactions")
+            transaction_volume = cursor.fetchone()[0]
+            cursor.execute(
+                """
+                SELECT date, COUNT(*)
+                FROM transactions
+                WHERE date >= DATE(?, '-6 days')
+                GROUP BY date
+                ORDER BY date
+                """,
+                (today,)
+            )
+            daily_rows = cursor.fetchall()
+            daily_activity = [{"date": row[0], "count": row[1]} for row in daily_rows]
             return {
                 "success": True,
 
@@ -81,7 +97,12 @@ class ReportManager:
                 "transactions": {
                     "total": total_transaction,
                     "today": today_created_transaction,
+                    "volume": transaction_volume,
                 },
+                "bank": {
+                    "total_balance": total_balance,
+                },
+                "daily_activity": daily_activity,
             }
         
     # def view_all_accounts(self):

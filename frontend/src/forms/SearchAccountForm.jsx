@@ -1,47 +1,51 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import api from "../api/api";
-function UnlockAccountForm({ setAdminActiveCard }) {
+function SearchAccountForm({ setAdminActiveCard }) {
   const [account_no, setAccount_no] = useState("");
   const [account, setAccount] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  const handleUnlock = async (e) => {
-    e.preventDefault();
 
-    if (loading) return;
 
-    setLoading(true);
-    setMessage("");
+const handleSearch = async (e) => {
+  e.preventDefault();
 
-    const token = localStorage.getItem("token");
+  if (loading) return;
 
-    try {
-      const response = await api.post(`/admin/account_unlock`,{
-        account_no:account_no
-      },{
+  setLoading(true);
+  setMessage("");
+
+  const token = localStorage.getItem("token");
+
+  try {
+    const response = await api.get(
+      `/admin/accounts/${account_no}`,
+      {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      });
+      }
+    );
 
-      setAccount(response.data);
-      setMessage(response.data.message);
-      setAccount_no("");
-    } catch (error) {
-      console.log(error);
-      setAccount(null);
-      setMessage(response.data.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+    setAccount(response.data);
+    setMessage("Account Found");
+    setAccount_no("");
+
+  } catch (error) {
+    console.log(error);
+    setAccount(null);
+    setMessage("Account Not Found");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <motion.div
-      layoutId="unlock account"
+      layoutId="search account"
       transition={{
         type: "spring",
         stiffness: 220,
@@ -56,10 +60,10 @@ function UnlockAccountForm({ setAdminActiveCard }) {
         p-8
       "
     >
-      <form onSubmit={handleUnlock}>
-        <h2 className="text-3xl font-bold text-slate-800">Unlock Account</h2>
+      <form onSubmit={handleSearch}>
+        <h2 className="text-3xl font-bold text-slate-800">Search Account</h2>
 
-        <p className="mt-2 text-slate-500">Unlock Account for Customer.</p>
+        <p className="mt-2 text-slate-500">Search Account for Customer.</p>
 
         <div className="mt-8">
           <label className="text-sm font-medium text-slate-600">
@@ -129,8 +133,21 @@ function UnlockAccountForm({ setAdminActiveCard }) {
       {account && (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
           <h3 className="mb-3 font-bold text-slate-700">Account Details</h3>
+
           <p>
-            {message}
+            <strong>Account No:</strong> {account.account_no}
+          </p>
+
+          <p>
+            <strong>Name:</strong> {account.name}
+          </p>
+
+          <p>
+            <strong>Balance:</strong> ₹ {account.balance}
+          </p>
+
+          <p>
+            <strong>Status:</strong> {account.status === "lock" ? "Locked" : "Active"}
           </p>
         </div>
       )}
@@ -138,4 +155,4 @@ function UnlockAccountForm({ setAdminActiveCard }) {
   );
 }
 
-export default UnlockAccountForm;
+export default SearchAccountForm;

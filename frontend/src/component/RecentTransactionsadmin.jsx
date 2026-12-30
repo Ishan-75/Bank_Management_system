@@ -54,10 +54,10 @@ function RecentTransactionsadmin() {
   };
 
   const getBadgeColor = (type) => {
-    switch (type) {
-      case "Deposit":
+    switch (type?.toLowerCase()) {
+      case "deposit":
         return "bg-green-100 text-green-700";
-      case "Withdraw":
+      case "withdraw":
         return "bg-red-100 text-red-700";
       default:
         return "bg-blue-100 text-blue-700";
@@ -187,10 +187,10 @@ function RecentTransactionsadmin() {
                     py-1
                     text-xs
                     font-semibold
-                    ${getBadgeColor(transaction.type)}
+                    ${getBadgeColor(transaction.transaction_type)}
                   `}
                 >
-                  {transaction.type}
+                  {transaction.transaction_type}
                 </span>
 
               </div>

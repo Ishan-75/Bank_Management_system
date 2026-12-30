@@ -49,9 +49,7 @@ function ChangepinForm({ setActiveCard,fetchProfile }) {
       setOldpin("");
       setNewpin("");
       setConfirmpin("");
-    //   setError(response.data["message"]);
-      console.log(error);
-      setMessage("Pin change Failed");
+      setError(error.response?.data?.message || "Unable to change PIN");
     } finally {
       setLoading(false);
     }

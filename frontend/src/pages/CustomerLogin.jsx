@@ -37,9 +37,7 @@ function CustomerLogin() {
 
       console.log(response.data);
     } catch (error) {
-      console.log(error);
-
-      setError(response.data.message);
+      setError(error.response?.data?.message || "Unable to connect to the banking server");
 
       setAccountNo("");
       setPin("");

@@ -31,9 +31,7 @@ function AdminLogin() {
         userNameRef.current.focus();
       }
     } catch (error) {
-      console.log(error);
-
-      setError("Incorrect username or password");
+      setError(error.response?.data?.message || "Unable to connect to the banking server");
       setUserName("");
       setPassWord("");
       userNameRef.current.focus();

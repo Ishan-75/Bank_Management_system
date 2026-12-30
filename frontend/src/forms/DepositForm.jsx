@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import api from "../api/api";
-function DepositForm({ setActiveCard, fetchProfile }) {
+function DepositForm({ setActiveCard, fetchProfile, refreshAccountData }) {
   const [amount, setAmount] = useState("");
 
   const [loading, setLoading] = useState(false);
@@ -28,7 +28,7 @@ function DepositForm({ setActiveCard, fetchProfile }) {
         },
       );
       if (response.data.success) {
-        await fetchProfile();
+        await (refreshAccountData ? refreshAccountData() : fetchProfile());
         setAmount("");
         setActiveCard(null);
         setMessage("Deposit Successful");

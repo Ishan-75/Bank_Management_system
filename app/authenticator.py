@@ -7,10 +7,7 @@ class AuthenticationManager:
         cursor.execute("SELECT * FROM accounts WHERE account_no = ?",(account_no,))
         row = cursor.fetchone()
         if row is None:
-            return{
-                "success":False,
-                "message":"Account not found"
-            }
+            return None
         else:
             return row
         
@@ -91,6 +88,11 @@ class AuthenticationManager:
         cursor = self.db.connection.cursor()
         cursor.execute("SELECT * FROM accounts WHERE account_no = ?",(account_no,))
         row = cursor.fetchone()
+        if row is None:
+            return {
+                "success": False,
+                "message": "Account not found"
+            }
         if row[4]>=3:
             cursor.execute("UPDATE accounts SET status = ? WHERE account_no = ?",("lock",account_no))
             self.db.connection.commit()

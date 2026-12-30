@@ -27,7 +27,7 @@ function RoleLogin() {
 
         {/* Customer Button */}
         <button
-          onClick={() => navigate("/Login/Customer")}
+          onClick={() => navigate("/login/customer")}
           className="w-full h-14 rounded-xl bg-blue-600 text-white font-semibold text-lg transition-all duration-200 hover:bg-blue-700 hover:shadow-lg active:scale-95"
         >
           Customer Login

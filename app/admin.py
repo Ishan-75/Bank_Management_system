@@ -71,22 +71,24 @@ class AdminManager:
         cursor = self.db.connection.cursor()
         cursor.execute("SELECT username FROM admin")
         user_name = cursor.fetchone()
-        print("got username",user_name[0])
-        print(username)
         if username == user_name[0]:
-            print("entered username")
             status = "lock"
-            cursor.execute("SELECT * FROM accounts WHERE status = ?",(status))
-            print("sql attempeted")
+            cursor.execute("SELECT * FROM accounts WHERE status = ?",(status,))
             locked_account = cursor.fetchall()
-            print(locked_account)
             lockedAccount = []
             for row in locked_account:
-                lockedAccount.append(row) 
-                return {
-            "success": True,
-            "lockedAccount": lockedAccount
-        }
+                lockedAccount.append({
+                    "account_no": row[0],
+                    "name": row[1],
+                    "balance": row[3],
+                    "status": row[5],
+                    "pin_attempt": row[4],
+                    "date": row[6],
+                })
+            return {
+                "success": True,
+                "lockedAccount": lockedAccount
+            }
             
     def recent_trans_history(self,username):
         cursor = self.db.connection.cursor()
@@ -132,5 +134,33 @@ class AdminManager:
                 "success": True,
                 "recent_trans_history": recent_trans_history
             }
+
+    def all_trans_history(self,username):
+        cursor = self.db.connection.cursor()
+        cursor.execute("SELECT username FROM admin")
+        user_name = cursor.fetchone()
+        if username != user_name[0]:
+            return {"success": False, "message": "wrong authentication"}
+
+        cursor.execute(
+            """
+            SELECT a.account_no, a.name, t.transaction_type, t.id,
+                   t.amount, t.date, t.time
+            FROM accounts a
+            INNER JOIN transactions t ON a.account_no = t.account_no
+            ORDER BY t.id DESC
+            """
+        )
+        rows = cursor.fetchall()
+        history = [{
+            "id": row[3],
+            "account_no": row[0],
+            "name": row[1],
+            "transaction_type": row[2],
+            "amount": row[4],
+            "date": row[5],
+            "time": row[6],
+        } for row in rows]
+        return {"success": True, "transactions": history}
             
         

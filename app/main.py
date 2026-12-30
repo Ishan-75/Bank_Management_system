@@ -22,7 +22,7 @@ app = FastAPI(title="Banking System")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = ["http://localhost:5173"],
+    allow_origins = ["http://localhost:5173", "http://127.0.0.1:5173"],
     allow_credentials = True,
     allow_methods =["*"],
     allow_headers = ["*"],
@@ -179,6 +179,10 @@ def view_all_accounts(username:str = Depends(verify_access_token_admin)):
 def recent_transactions(username:str = Depends(verify_access_token_admin)):
     result = admin.recent_trans_history(username)
     return result
+
+@app.get("/admin/transactions")
+def all_transactions(username:str = Depends(verify_access_token_admin)):
+    return admin.all_trans_history(username)
 @app.get("/admin/view_locked_account")
 def view_locked_account(username:str= Depends(verify_access_token_admin)):
     result = admin.view_locked_account(

@@ -78,6 +78,9 @@ function CustomerDashboard({ role }) {
       navigate("/");
     }
   }, []);
+  const refreshAccountData = async () => {
+    await Promise.all([fetchProfile(), fetchStats()]);
+  };
   
   return (
     <>
@@ -92,10 +95,15 @@ function CustomerDashboard({ role }) {
       >
       <BalanceCard profile ={profile}/>
         <QuickActions activeCard={activeCard} setActiveCard={setActiveCard} />
-        <RecentTransactions setActiveCard={setActiveCard}/>
+        <RecentTransactions setActiveCard={setActiveCard} refreshKey={activeCard}/>
         <StatisticsCards stats={stats}/>
       </div>
-      <ActionOverlay activeCard={activeCard} setActiveCard={setActiveCard} fetchProfile={fetchProfile} />
+      <ActionOverlay
+        activeCard={activeCard}
+        setActiveCard={setActiveCard}
+        fetchProfile={fetchProfile}
+        refreshAccountData={refreshAccountData}
+      />
     </>
   );
 }

@@ -6,7 +6,7 @@ import TransferForm from "../forms/TransferForm";
 import HistoryForm from "../forms/HistoryForm";
 import ChangepinForm from "../forms/ChangepinForm";
 
-function ActionOverlay({ activeCard, setActiveCard ,fetchProfile}) {
+function ActionOverlay({ activeCard, setActiveCard, fetchProfile, refreshAccountData }) {
     useEffect(() => {
   const handleEscape = (e) => {
     if (e.key === "Escape") {
@@ -24,11 +24,11 @@ function ActionOverlay({ activeCard, setActiveCard ,fetchProfile}) {
   const renderForm = () => {
     switch (activeCard) {
       case "deposit":
-        return <DepositForm setActiveCard={setActiveCard} fetchProfile = {fetchProfile}/>
+        return <DepositForm setActiveCard={setActiveCard} fetchProfile={fetchProfile} refreshAccountData={refreshAccountData}/>
       case "withdraw":
-        return <WithdrawForm setActiveCard={setActiveCard} fetchProfile={fetchProfile} />
+        return <WithdrawForm setActiveCard={setActiveCard} fetchProfile={fetchProfile} refreshAccountData={refreshAccountData} />
       case "transfer":
-        return <TransferForm setActiveCard={setActiveCard} fetchProfile={fetchProfile}/>
+        return <TransferForm setActiveCard={setActiveCard} fetchProfile={fetchProfile} refreshAccountData={refreshAccountData}/>
       case "history":
         return <HistoryForm setActiveCard={setActiveCard}/>
       case "change pin":

@@ -114,7 +114,7 @@ class AccountManager:
                 "message":"login failed"
             }
         else:
-            cursor.execute("SELECT * from accounts ORDER BY account_no DESC LIMIT 5 ")
+            cursor.execute("SELECT * from accounts ORDER BY account_no DESC")
             rows = cursor.fetchall()
         
             accounts = []

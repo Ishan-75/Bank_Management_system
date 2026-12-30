@@ -1,51 +1,46 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import api from "../api/api";
-function SearchAccountForm({ setAdminActiveCard }) {
+function UnlockAccountForm({ setAdminActiveCard }) {
   const [account_no, setAccount_no] = useState("");
   const [account, setAccount] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
+  const handleUnlock = async (e) => {
+    e.preventDefault();
 
+    if (loading) return;
 
-const handleSearch = async (e) => {
-  e.preventDefault();
+    setLoading(true);
+    setMessage("");
 
-  if (loading) return;
+    const token = localStorage.getItem("token");
 
-  setLoading(true);
-  setMessage("");
-
-  const token = localStorage.getItem("token");
-
-  try {
-    const response = await api.get(
-      `/admin/accounts/${account_no}`,
-      {
+    try {
+      const response = await api.post(`/admin/account_unlock`,{
+        account_no:account_no
+      },{
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
-    );
+      });
 
-    setAccount(response.data);
-    setMessage("Account Found");
-    setAccount_no("");
-
-  } catch (error) {
-    console.log(error);
-    setAccount(null);
-    setMessage("Account Not Found");
-  } finally {
-    setLoading(false);
-  }
-};
+      setAccount(response.data);
+      setMessage(response.data.message);
+      setAccount_no("");
+    } catch (error) {
+      setAccount(null);
+      setMessage(error.response?.data?.message || "Unable to unlock the account");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <motion.div
-      layoutId="search account"
+      layoutId="unlock account"
       transition={{
         type: "spring",
         stiffness: 220,
@@ -60,10 +55,10 @@ const handleSearch = async (e) => {
         p-8
       "
     >
-      <form onSubmit={handleSearch}>
-        <h2 className="text-3xl font-bold text-slate-800">Search Account</h2>
+      <form onSubmit={handleUnlock}>
+        <h2 className="text-3xl font-bold text-slate-800">Unlock Account</h2>
 
-        <p className="mt-2 text-slate-500">Search Account for Customer.</p>
+        <p className="mt-2 text-slate-500">Unlock Account for Customer.</p>
 
         <div className="mt-8">
           <label className="text-sm font-medium text-slate-600">
@@ -133,21 +128,8 @@ const handleSearch = async (e) => {
       {account && (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
           <h3 className="mb-3 font-bold text-slate-700">Account Details</h3>
-
           <p>
-            <strong>Account No:</strong> {account.account_no}
-          </p>
-
-          <p>
-            <strong>Name:</strong> {account.name}
-          </p>
-
-          <p>
-            <strong>Balance:</strong> ₹ {account.balance}
-          </p>
-
-          <p>
-            <strong>Status:</strong> {account.status === null ||"unlock"?account.status:"Locked"}
+            {message}
           </p>
         </div>
       )}
@@ -155,4 +137,4 @@ const handleSearch = async (e) => {
   );
 }
 
-export default SearchAccountForm;
+export default UnlockAccountForm;

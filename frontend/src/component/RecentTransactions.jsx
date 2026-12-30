@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useState,useEffect } from "react";
 import api from "../api/api"
 
-function RecentTransactions({ setActiveCard }) {
+function RecentTransactions({ setActiveCard, refreshKey }) {
   const navigate = useNavigate();
   const [transactions, setTransactions] = useState([]);
   const fetchTransactions = async () => {
@@ -18,7 +18,7 @@ function RecentTransactions({ setActiveCard }) {
   };
   useEffect(() => {
     fetchTransactions();
-  }, []);
+  }, [refreshKey]);
   
 
  const getIcon = (type) => {

@@ -73,7 +73,7 @@ function ProfilePopup({ profile ,setActiveCard, setActive,role}) {
           ⚙️
           Settings
         </button>
-        {role ==="admin" &&
+        {role?.toLowerCase() === "customer" &&
         <button
           className="
             flex
